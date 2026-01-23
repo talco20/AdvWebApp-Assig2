@@ -9,6 +9,7 @@ import {
   deleteComment,
   deleteAllComments
 } from '../controllers/commentController';
+import { authMiddleware } from '../middleware/auth';
 
 let router = express.Router();
 
@@ -70,7 +71,7 @@ let router = express.Router();
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post('/', createComment);
+router.post('/', authMiddleware, createComment);
 
 /**
  * @swagger
@@ -283,7 +284,7 @@ router.get('/:id', getCommentByID);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.put('/:id', updateComment);
+router.put('/:id', authMiddleware, updateComment);
 
 /**
  * @swagger
@@ -344,7 +345,7 @@ router.put('/:id', updateComment);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.delete('/:id', deleteComment);
+router.delete('/:id', authMiddleware, deleteComment);
 
 /**
  * @swagger
