@@ -1,5 +1,6 @@
 import express from 'express';
 import { addPost, getAllPosts_senderId, getPostById, updatePost, deletePost } from '../controllers/postController';
+import { authMiddleware } from '../middleware/auth';
 
 let router = express.Router();
 
@@ -54,7 +55,7 @@ let router = express.Router();
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post('/', addPost);
+router.post('/', authMiddleware, addPost);
 
 /**
  * @swagger
@@ -211,7 +212,7 @@ router.get('/:id', getPostById);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.put('/:id', updatePost);
+router.put('/:id', authMiddleware, updatePost);
 
 /**
  * @swagger
@@ -272,7 +273,7 @@ router.put('/:id', updatePost);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.delete('/:id', deletePost);
+router.delete('/:id', authMiddleware, deletePost);
 
 export default router;
 

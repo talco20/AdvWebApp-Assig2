@@ -2,6 +2,8 @@
 import express, { Express } from 'express';
 import bodyParser from 'body-parser';
 import { setupSwagger } from './config/swagger';
+import authRoutes from './routes/authRoutes';
+import userRoutes from './routes/userRoutes';
 import postRoutes from './routes/postRoutes';
 import commentRoutes from './routes/commentRoutes';
 
@@ -14,12 +16,14 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 // Root route
 app.get('/', (req, res) => {
-  res.send('Advanced Web Applications - Assignment 2 - Shahar Miller & Tal Cohen - REST API with TypeScript, JWT, and Swagger');
+  res.send('Assignment 2 - REST API with TypeScript, JWT, and Swagger');
 });
 
 // API Routes
-app.use('/post', postRoutes);
-app.use('/comment', commentRoutes);
+app.use('/auth', authRoutes);
+app.use('/users', userRoutes);
+app.use('/posts', postRoutes);
+app.use('/comments', commentRoutes);
 
 // Setup Swagger documentation
 setupSwagger(app);
