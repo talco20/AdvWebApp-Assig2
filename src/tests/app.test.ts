@@ -43,12 +43,12 @@ describe('App', () => {
     });
 
     it('should have posts routes mounted', async () => {
-      const response = await request(app).get('/post');   // ← FIXED
+      const response = await request(app).get('/post');
       expect(response.status).not.toBe(404);
     });
 
     it('should have comments routes mounted', async () => {
-      const response = await request(app).get('/comment'); // ← FIXED
+      const response = await request(app).get('/comment');
       expect(response.status).not.toBe(404);
     });
 
