@@ -5,7 +5,7 @@ import User from '../models/userModel';
 import Post from '../models/postModel';
 import Comment from '../models/commentModel';
 
-describe('Posts Tests', () => {
+describe('post Tests', () => {
   let accessToken: string;
   let userId: string;
 
@@ -45,10 +45,10 @@ describe('Posts Tests', () => {
     }
   });
 
-  describe('POST /posts', () => {
+  describe('POST /post', () => {
     it('should create a new post when authenticated', async () => {
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test Post',
@@ -62,7 +62,7 @@ describe('Posts Tests', () => {
 
     it('should not create post without authentication', async () => {
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .send({
           title: 'Test Post',
           content: 'This is a test post'
@@ -72,10 +72,10 @@ describe('Posts Tests', () => {
     });
   });
 
-  describe('GET /posts', () => {
+  describe('GET /post', () => {
     beforeEach(async () => {
       await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test Post 1',
@@ -83,7 +83,7 @@ describe('Posts Tests', () => {
         });
 
       await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test Post 2',
@@ -91,17 +91,17 @@ describe('Posts Tests', () => {
         });
     });
 
-    it('should get all posts', async () => {
-      const response = await request(app).get('/posts');
+    it('should get all post', async () => {
+      const response = await request(app).get('/post');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
       expect(response.body.length).toBe(2);
     });
 
-    it('should filter posts by sender', async () => {
+    it('should filter post by sender', async () => {
       const response = await request(app)
-        .get(`/posts?sender=${userId}`);
+        .get(`/post?sender=${userId}`);
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
@@ -109,10 +109,10 @@ describe('Posts Tests', () => {
     });
   });
 
-  describe('GET /posts/:id', () => {
+  describe('GET /post/:id', () => {
     it('should get a specific post by ID', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test Post',
@@ -121,17 +121,17 @@ describe('Posts Tests', () => {
 
       const postId = createResponse.body._id;
 
-      const response = await request(app).get(`/posts/${postId}`);
+      const response = await request(app).get(`/post/${postId}`);
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('title', 'Test Post');
     });
   });
 
-  describe('PUT /posts/:id', () => {
+  describe('PUT /post/:id', () => {
     it('should update own post', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Original Title',
@@ -141,7 +141,7 @@ describe('Posts Tests', () => {
       const postId = createResponse.body._id;
 
       const response = await request(app)
-        .put(`/posts/${postId}`)
+        .put(`/post/${postId}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Updated Title',
@@ -154,7 +154,7 @@ describe('Posts Tests', () => {
 
     it('should not update without authentication', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test Post',
@@ -164,7 +164,7 @@ describe('Posts Tests', () => {
       const postId = createResponse.body._id;
 
       const response = await request(app)
-        .put(`/posts/${postId}`)
+        .put(`/post/${postId}`)
         .send({
           title: 'Updated Title'
         });
@@ -173,10 +173,10 @@ describe('Posts Tests', () => {
     });
   });
 
-  describe('DELETE /posts/:id', () => {
+  describe('DELETE /post/:id', () => {
     it('should delete own post', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test Post',
@@ -186,7 +186,7 @@ describe('Posts Tests', () => {
       const postId = createResponse.body._id;
 
       const response = await request(app)
-        .delete(`/posts/${postId}`)
+        .delete(`/post/${postId}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(200);
@@ -195,7 +195,7 @@ describe('Posts Tests', () => {
 
     it('should not delete without authentication', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Post to Delete',
@@ -205,7 +205,7 @@ describe('Posts Tests', () => {
       const postId = createResponse.body._id;
 
       const response = await request(app)
-        .delete(`/posts/${postId}`);
+        .delete(`/post/${postId}`);
 
       expect(response.status).toBe(401);
     });
@@ -214,7 +214,7 @@ describe('Posts Tests', () => {
   describe('Validation and Edge Cases', () => {
     it('should handle missing title', async () => {
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Content without title'
@@ -226,7 +226,7 @@ describe('Posts Tests', () => {
 
     it('should handle missing content', async () => {
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Title without content'
@@ -238,7 +238,7 @@ describe('Posts Tests', () => {
 
     it('should handle invalid post ID format', async () => {
       const response = await request(app)
-        .get('/posts/invalid-id');
+        .get('/post/invalid-id');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid post ID format');
@@ -246,15 +246,15 @@ describe('Posts Tests', () => {
 
     it('should handle invalid sender ID format', async () => {
       const response = await request(app)
-        .get('/posts?sender=invalid-sender-id');
+        .get('/post?sender=invalid-sender-id');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid sender ID format');
     });
 
-    it('should return 404 for posts by non-existent sender', async () => {
+    it('should return 404 for post by non-existent sender', async () => {
       const response = await request(app)
-        .get('/posts?sender=507f1f77bcf86cd799439011');
+        .get('/post?sender=507f1f77bcf86cd799439011');
 
       expect(response.status).toBe(404);
       expect(response.body.error).toBe('No posts found for this sender');
@@ -262,7 +262,7 @@ describe('Posts Tests', () => {
 
     it('should handle invalid post ID in getPostById', async () => {
       const response = await request(app)
-        .get('/posts/invalid-post-id');
+        .get('/post/invalid-post-id');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid post ID format');
@@ -270,7 +270,7 @@ describe('Posts Tests', () => {
 
     it('should handle non-existent post ID in getPostById', async () => {
       const response = await request(app)
-        .get('/posts/507f1f77bcf86cd799439011');
+        .get('/post/507f1f77bcf86cd799439011');
 
       expect(response.status).toBe(404);
       expect(response.body.error).toBe('Post not found');
@@ -278,7 +278,7 @@ describe('Posts Tests', () => {
 
     it('should handle invalid post ID in updatePost', async () => {
       const response = await request(app)
-        .put('/posts/invalid-id')
+        .put('/post/invalid-id')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'New title' });
 
@@ -288,7 +288,7 @@ describe('Posts Tests', () => {
 
     it('should handle non-existent post ID in updatePost', async () => {
       const response = await request(app)
-        .put('/posts/507f1f77bcf86cd799439011')
+        .put('/post/507f1f77bcf86cd799439011')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'New title' });
 
@@ -298,7 +298,7 @@ describe('Posts Tests', () => {
 
     it('should handle invalid post ID in deletePost', async () => {
       const response = await request(app)
-        .delete('/posts/invalid-id')
+        .delete('/post/invalid-id')
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(400);
@@ -307,7 +307,7 @@ describe('Posts Tests', () => {
 
     it('should handle non-existent post ID in deletePost', async () => {
       const response = await request(app)
-        .delete('/posts/507f1f77bcf86cd799439011')
+        .delete('/post/507f1f77bcf86cd799439011')
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(404);
@@ -317,7 +317,7 @@ describe('Posts Tests', () => {
     it('should handle update with empty body', async () => {
       // Create a post first
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Original',
@@ -325,7 +325,7 @@ describe('Posts Tests', () => {
         });
 
       const response = await request(app)
-        .put(`/posts/${createResponse.body._id}`)
+        .put(`/post/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({});
 
@@ -342,8 +342,8 @@ describe('Posts Tests', () => {
       const otherUserResponse = await request(app)
         .post('/auth/register')
         .send({
-          username: 'postsother1',
-          email: 'postsother1@example.com',
+          username: 'postother1',
+          email: 'postother1@example.com',
           password: 'password123'
         });
 
@@ -351,7 +351,7 @@ describe('Posts Tests', () => {
 
       // Create a post by other user
       const postResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${otherUserToken}`)
         .send({
           title: 'Other User Post',
@@ -362,7 +362,7 @@ describe('Posts Tests', () => {
 
       // Try to update with first user's token
       const response = await request(app)
-        .put(`/posts/${otherUserPost}`)
+        .put(`/post/${otherUserPost}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Trying to update' });
 
@@ -375,8 +375,8 @@ describe('Posts Tests', () => {
       const otherUserResponse = await request(app)
         .post('/auth/register')
         .send({
-          username: 'postsother2',
-          email: 'postsother2@example.com',
+          username: 'postother2',
+          email: 'postother2@example.com',
           password: 'password123'
         });
 
@@ -384,7 +384,7 @@ describe('Posts Tests', () => {
 
       // Create a post by other user
       const postResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${otherUserToken}`)
         .send({
           title: 'Other User Post 2',
@@ -395,7 +395,7 @@ describe('Posts Tests', () => {
 
       // Try to delete with first user's token
       const response = await request(app)
-        .delete(`/posts/${otherUserPost}`)
+        .delete(`/post/${otherUserPost}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(403);
@@ -404,7 +404,7 @@ describe('Posts Tests', () => {
   });
 
   describe('500 Error Handling', () => {
-    it('should handle Error instance in getAllPosts', async () => {
+    it('should handle Error instance in getAllpost', async () => {
       let Post = require('../models/postModel').default;
       let originalFind = Post.find;
       Post.find = jest.fn().mockReturnValueOnce({
@@ -412,7 +412,7 @@ describe('Posts Tests', () => {
         sort: jest.fn().mockRejectedValueOnce(new Error('Database error'))
       });
 
-      const response = await request(app).get('/posts');
+      const response = await request(app).get('/post');
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Database error');
@@ -420,7 +420,7 @@ describe('Posts Tests', () => {
       Post.find = originalFind;
     });
 
-    it('should handle non-Error in getAllPosts', async () => {
+    it('should handle non-Error in getAllpost', async () => {
       let Post = require('../models/postModel').default;
       let originalFind = Post.find;
       Post.find = jest.fn().mockReturnValueOnce({
@@ -428,7 +428,7 @@ describe('Posts Tests', () => {
         sort: jest.fn().mockRejectedValueOnce('Non-Error')
       });
 
-      const response = await request(app).get('/posts');
+      const response = await request(app).get('/post');
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -443,7 +443,7 @@ describe('Posts Tests', () => {
         populate: jest.fn().mockRejectedValueOnce(new Error('Find post error'))
       });
 
-      const response = await request(app).get(`/posts/507f1f77bcf86cd799439011`);
+      const response = await request(app).get(`/post/507f1f77bcf86cd799439011`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Find post error');
@@ -458,7 +458,7 @@ describe('Posts Tests', () => {
         populate: jest.fn().mockRejectedValueOnce('Non-Error')
       });
 
-      const response = await request(app).get(`/posts/507f1f77bcf86cd799439011`);
+      const response = await request(app).get(`/post/507f1f77bcf86cd799439011`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -468,7 +468,7 @@ describe('Posts Tests', () => {
 
     it('should handle Error instance in updatePost', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Test', content: 'Test' });
 
@@ -477,7 +477,7 @@ describe('Posts Tests', () => {
       Post.findById = jest.fn().mockRejectedValueOnce(new Error('Update lookup error'));
 
       const response = await request(app)
-        .put(`/posts/${createResponse.body._id}`)
+        .put(`/post/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Updated' });
 
@@ -489,7 +489,7 @@ describe('Posts Tests', () => {
 
     it('should handle non-Error in updatePost', async () => {
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Test', content: 'Test' });
 
@@ -498,7 +498,7 @@ describe('Posts Tests', () => {
       Post.findById = jest.fn().mockRejectedValueOnce('Non-Error');
 
       const response = await request(app)
-        .put(`/posts/${createResponse.body._id}`)
+        .put(`/post/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Updated' });
 
@@ -514,7 +514,7 @@ describe('Posts Tests', () => {
       Post.create = jest.fn().mockRejectedValueOnce(new Error('Create post failed'));
 
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test',
@@ -533,7 +533,7 @@ describe('Posts Tests', () => {
       Post.create = jest.fn().mockRejectedValueOnce('String error');
 
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test',
@@ -550,13 +550,13 @@ describe('Posts Tests', () => {
       let Post = require('../models/postModel').default;
       let mongoose = require('mongoose');
       let originalCreate = Post.create;
-      
+
       let validationError = new mongoose.Error.ValidationError();
       validationError.message = 'Post validation failed';
       Post.create = jest.fn().mockRejectedValueOnce(validationError);
 
       const response = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           title: 'Test',
@@ -616,7 +616,7 @@ describe('Posts Tests', () => {
     it('should handle Error instance in deletePost', async () => {
       // Create a test post first
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Test', content: 'Test' });
 
@@ -625,7 +625,7 @@ describe('Posts Tests', () => {
       Post.findByIdAndDelete = jest.fn().mockRejectedValueOnce(new Error('Delete failed'));
 
       const response = await request(app)
-        .delete(`/posts/${createResponse.body._id}`)
+        .delete(`/post/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(500);
@@ -637,7 +637,7 @@ describe('Posts Tests', () => {
     it('should handle non-Error exception in deletePost', async () => {
       // Create a test post first
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Test', content: 'Test' });
 
@@ -646,7 +646,7 @@ describe('Posts Tests', () => {
       Post.findByIdAndDelete = jest.fn().mockRejectedValueOnce(123);
 
       const response = await request(app)
-        .delete(`/posts/${createResponse.body._id}`)
+        .delete(`/post/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(500);
@@ -658,13 +658,13 @@ describe('Posts Tests', () => {
     it('should handle ValidationError when updating post with empty title', async () => {
       // Create a post first
       const createResponse = await request(app)
-        .post('/posts')
+        .post('/post')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: 'Original', content: 'Original content' });
 
       // Try to update with empty title (violates required validation)
       const response = await request(app)
-        .put(`/posts/${createResponse.body._id}`)
+        .put(`/post/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ title: '', content: 'Updated content' });
 

@@ -38,25 +38,20 @@ describe('App', () => {
     });
 
     it('should have users routes mounted', async () => {
-      let response = await request(app).get('/users');
-
-      // Should reach the users route
+      const response = await request(app).get('/users');
       expect(response.status).not.toBe(404);
     });
 
     it('should have posts routes mounted', async () => {
-      let response = await request(app).get('/posts');
-
-      // Should reach the posts route
+      const response = await request(app).get('/post');
       expect(response.status).not.toBe(404);
     });
 
     it('should have comments routes mounted', async () => {
-      let response = await request(app).get('/comments');
-
-      // Should reach the comments route
+      const response = await request(app).get('/comment');
       expect(response.status).not.toBe(404);
     });
+
 
     it('should return 404 for non-existent routes', async () => {
       let response = await request(app).get('/non-existent-route');

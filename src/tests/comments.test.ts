@@ -34,11 +34,11 @@ describe('Comment Tests', () => {
 
     // Create a post
     let postResponse = await request(app)
-      .post('/posts')
+      .post('/post')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
-        title: 'Test Post for Comments',
-        content: 'Content for testing comments'
+        title: 'Test Post for comment',
+        content: 'Content for testing comment'
       });
 
     postId = postResponse.body._id;
@@ -51,10 +51,10 @@ describe('Comment Tests', () => {
     await disconnectDB();
   });
 
-  describe('POST /comments', () => {
+  describe('POST /comment', () => {
     it('should create a new comment', async () => {
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'This is a test comment',
@@ -69,7 +69,7 @@ describe('Comment Tests', () => {
 
     it('should not create comment without authentication', async () => {
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .send({
           content: 'Unauthorized comment',
           postId: postId
@@ -81,7 +81,7 @@ describe('Comment Tests', () => {
 
     it('should not create comment for non-existent post', async () => {
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Comment on non-existent post',
@@ -92,9 +92,9 @@ describe('Comment Tests', () => {
     });
   });
 
-  describe('GET /comments', () => {
-    it('should get all comments', async () => {
-      let response = await request(app).get('/comments');
+  describe('GET /comment', () => {
+    it('should get all comment', async () => {
+      let response = await request(app).get('/comment');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
@@ -102,37 +102,37 @@ describe('Comment Tests', () => {
     });
   });
 
-  describe('GET /comments/post/:postId', () => {
-    it('should get comments for a specific post', async () => {
-      let response = await request(app).get(`/comments/post/${postId}`);
+  describe('GET /comment/post/:postId', () => {
+    it('should get comment for a specific post', async () => {
+      let response = await request(app).get(`/comment/post/${postId}`);
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
     });
   });
 
-  describe('GET /comments/user/:userId', () => {
-    it('should get comments by a specific user', async () => {
-      let response = await request(app).get(`/comments/user/${userId}`);
+  describe('GET /comment/user/:userId', () => {
+    it('should get comment by a specific user', async () => {
+      let response = await request(app).get(`/comment/user/${userId}`);
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
     });
   });
 
-  describe('GET /comments/:id', () => {
+  describe('GET /comment/:id', () => {
     it('should get a specific comment by ID', async () => {
-      let response = await request(app).get(`/comments/${commentId}`);
+      let response = await request(app).get(`/comment/${commentId}`);
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('_id', commentId);
     });
   });
 
-  describe('PUT /comments/:id', () => {
+  describe('PUT /comment/:id', () => {
     it('should update own comment', async () => {
       let response = await request(app)
-        .put(`/comments/${commentId}`)
+        .put(`/comment/${commentId}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Updated comment content'
@@ -144,7 +144,7 @@ describe('Comment Tests', () => {
 
     it('should not update comment without authentication', async () => {
       let response = await request(app)
-        .put(`/comments/${commentId}`)
+        .put(`/comment/${commentId}`)
         .send({
           content: 'Unauthorized update'
         });
@@ -153,16 +153,16 @@ describe('Comment Tests', () => {
     });
   });
 
-  describe('DELETE /comments/:id', () => {
+  describe('DELETE /comment/:id', () => {
     it('should not delete comment without authentication', async () => {
-      let response = await request(app).delete(`/comments/${commentId}`);
+      let response = await request(app).delete(`/comment/${commentId}`);
 
       expect(response.status).toBe(401);
     });
 
     it('should delete own comment', async () => {
       let response = await request(app)
-        .delete(`/comments/${commentId}`)
+        .delete(`/comment/${commentId}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(200);
@@ -170,9 +170,9 @@ describe('Comment Tests', () => {
     });
   });
 
-  describe('DELETE /comments', () => {
-    it('should delete all comments', async () => {
-      let response = await request(app).delete('/comments');
+  describe('DELETE /comment', () => {
+    it('should delete all comment', async () => {
+      let response = await request(app).delete('/comment');
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('message');
@@ -182,7 +182,7 @@ describe('Comment Tests', () => {
   describe('Edge Cases', () => {
     it('should handle comment creation without content', async () => {
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           postId: postId
@@ -194,7 +194,7 @@ describe('Comment Tests', () => {
 
     it('should handle comment creation without postId', async () => {
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Comment without post'
@@ -204,16 +204,16 @@ describe('Comment Tests', () => {
       expect(response.body).toHaveProperty('error', 'Post ID is required');
     });
 
-    it('should return empty array for non-existent post comments', async () => {
-      let response = await request(app).get('/comments/post/507f1f77bcf86cd799439011');
+    it('should return empty array for non-existent post comment', async () => {
+      let response = await request(app).get('/comment/post/507f1f77bcf86cd799439011');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
       expect(response.body.length).toBe(0);
     });
 
-    it('should return empty array for non-existent user comments', async () => {
-      let response = await request(app).get('/comments/user/507f1f77bcf86cd799439011');
+    it('should return empty array for non-existent user comment', async () => {
+      let response = await request(app).get('/comment/user/507f1f77bcf86cd799439011');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body)).toBe(true);
@@ -222,7 +222,7 @@ describe('Comment Tests', () => {
 
     it('should handle non-existent comment in getCommentByID', async () => {
       let response = await request(app)
-        .get('/comments/507f1f77bcf86cd799439011');
+        .get('/comment/507f1f77bcf86cd799439011');
 
       expect(response.status).toBe(404);
       expect(response.body.error).toBe('Comment not found');
@@ -230,7 +230,7 @@ describe('Comment Tests', () => {
 
     it('should handle non-existent comment in update', async () => {
       let response = await request(app)
-        .put('/comments/507f1f77bcf86cd799439011')
+        .put('/comment/507f1f77bcf86cd799439011')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Update' });
 
@@ -240,7 +240,7 @@ describe('Comment Tests', () => {
 
     it('should handle non-existent comment in delete', async () => {
       let response = await request(app)
-        .delete('/comments/507f1f77bcf86cd799439011')
+        .delete('/comment/507f1f77bcf86cd799439011')
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(404);
@@ -249,7 +249,7 @@ describe('Comment Tests', () => {
 
     it('should handle invalid post ID format in createComment', async () => {
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Some content',
@@ -260,22 +260,22 @@ describe('Comment Tests', () => {
       expect(response.body.error).toBe('Invalid post ID format');
     });
 
-    it('should handle invalid post ID format in getCommentsByPost', async () => {
-      let response = await request(app).get('/comments/post/invalid-post-id');
+    it('should handle invalid post ID format in getcommentByPost', async () => {
+      let response = await request(app).get('/comment/post/invalid-post-id');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid post ID format');
     });
 
-    it('should handle invalid user ID format in getCommentsByUser', async () => {
-      let response = await request(app).get('/comments/user/invalid-user-id');
+    it('should handle invalid user ID format in getcommentByUser', async () => {
+      let response = await request(app).get('/comment/user/invalid-user-id');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid user ID format');
     });
 
     it('should handle invalid comment ID format in getCommentByID', async () => {
-      let response = await request(app).get('/comments/invalid-comment-id');
+      let response = await request(app).get('/comment/invalid-comment-id');
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid comment ID format');
@@ -283,7 +283,7 @@ describe('Comment Tests', () => {
 
     it('should handle invalid comment ID format in update', async () => {
       let response = await request(app)
-        .put('/comments/invalid-comment-id')
+        .put('/comment/invalid-comment-id')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Update' });
 
@@ -293,7 +293,7 @@ describe('Comment Tests', () => {
 
     it('should handle invalid comment ID format in delete', async () => {
       let response = await request(app)
-        .delete('/comments/invalid-comment-id')
+        .delete('/comment/invalid-comment-id')
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(400);
@@ -316,7 +316,7 @@ describe('Comment Tests', () => {
 
       // Create a comment by other user
       let commentResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${otherUserToken}`)
         .send({
           content: 'Other user comment',
@@ -327,7 +327,7 @@ describe('Comment Tests', () => {
 
       // Try to update with first user's token
       let response = await request(app)
-        .put(`/comments/${otherUserComment}`)
+        .put(`/comment/${otherUserComment}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Trying to update' });
 
@@ -349,7 +349,7 @@ describe('Comment Tests', () => {
 
       // Create a comment by other user
       let commentResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${otherUserToken}`)
         .send({
           content: 'Other user comment 2',
@@ -360,7 +360,7 @@ describe('Comment Tests', () => {
 
       // Try to delete with first user's token
       let response = await request(app)
-        .delete(`/comments/${otherUserComment}`)
+        .delete(`/comment/${otherUserComment}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(403);
@@ -370,7 +370,7 @@ describe('Comment Tests', () => {
 
 
   describe('500 Error Handling', () => {
-    it('should handle Error instance in getCommentsByUser', async () => {
+    it('should handle Error instance in getcommentByUser', async () => {
       let Comment = require('../models/commentModel').default;
       let originalFind = Comment.find;
       Comment.find = jest.fn().mockReturnValueOnce({
@@ -378,7 +378,7 @@ describe('Comment Tests', () => {
         sort: jest.fn().mockRejectedValueOnce(new Error('Database error'))
       });
 
-      let response = await request(app).get(`/comments/user/${userId}`);
+      let response = await request(app).get(`/comment/user/${userId}`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Database error');
@@ -395,7 +395,7 @@ describe('Comment Tests', () => {
         })
       });
 
-      let response = await request(app).get(`/comments/507f1f77bcf86cd799439011`);
+      let response = await request(app).get(`/comment/507f1f77bcf86cd799439011`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Query failed');
@@ -403,7 +403,7 @@ describe('Comment Tests', () => {
       Comment.findById = originalFindById;
     });
 
-    it('should handle database errors in getAllComments', async () => {
+    it('should handle database errors in getAllcomment', async () => {
       let Comment = require('../models/commentModel').default;
       let originalFind = Comment.find;
       Comment.find = jest.fn().mockReturnValueOnce({
@@ -411,7 +411,7 @@ describe('Comment Tests', () => {
         sort: jest.fn().mockRejectedValueOnce(new Error('Database error'))
       });
 
-      let response = await request(app).get('/comments');
+      let response = await request(app).get('/comment');
 
       expect(response.status).toBe(500);
       expect(response.body).toHaveProperty('error');
@@ -419,7 +419,7 @@ describe('Comment Tests', () => {
       Comment.find = originalFind;
     });
 
-    it('should handle non-Error in getAllComments', async () => {
+    it('should handle non-Error in getAllcomment', async () => {
       let Comment = require('../models/commentModel').default;
       let originalFind = Comment.find;
       Comment.find = jest.fn().mockReturnValueOnce({
@@ -427,7 +427,7 @@ describe('Comment Tests', () => {
         sort: jest.fn().mockRejectedValueOnce('Non-Error string')
       });
 
-      let response = await request(app).get('/comments');
+      let response = await request(app).get('/comment');
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -435,7 +435,7 @@ describe('Comment Tests', () => {
       Comment.find = originalFind;
     });
 
-    it('should handle Error instance in getCommentsByPost', async () => {
+    it('should handle Error instance in getcommentByPost', async () => {
       let Comment = require('../models/commentModel').default;
       let originalFind = Comment.find;
       Comment.find = jest.fn().mockReturnValueOnce({
@@ -443,7 +443,7 @@ describe('Comment Tests', () => {
         sort: jest.fn().mockRejectedValueOnce(new Error('Find error'))
       });
 
-      let response = await request(app).get(`/comments/post/${postId}`);
+      let response = await request(app).get(`/comment/post/${postId}`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Find error');
@@ -451,7 +451,7 @@ describe('Comment Tests', () => {
       Comment.find = originalFind;
     });
 
-    it('should handle non-Error in getCommentsByPost', async () => {
+    it('should handle non-Error in getcommentByPost', async () => {
       let Comment = require('../models/commentModel').default;
       let originalFind = Comment.find;
       Comment.find = jest.fn().mockReturnValueOnce({
@@ -459,7 +459,7 @@ describe('Comment Tests', () => {
         sort: jest.fn().mockRejectedValueOnce('Non-Error')
       });
 
-      let response = await request(app).get(`/comments/post/${postId}`);
+      let response = await request(app).get(`/comment/post/${postId}`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -467,7 +467,7 @@ describe('Comment Tests', () => {
       Comment.find = originalFind;
     });
 
-    it('should handle non-Error in getCommentsByUser', async () => {
+    it('should handle non-Error in getcommentByUser', async () => {
       let Comment = require('../models/commentModel').default;
       let originalFind = Comment.find;
       Comment.find = jest.fn().mockReturnValueOnce({
@@ -475,7 +475,7 @@ describe('Comment Tests', () => {
         sort: jest.fn().mockRejectedValueOnce('Non-Error')
       });
 
-      let response = await request(app).get(`/comments/user/${userId}`);
+      let response = await request(app).get(`/comment/user/${userId}`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -495,7 +495,7 @@ describe('Comment Tests', () => {
         })
       });
 
-      let response = await request(app).get(`/comments/507f1f77bcf86cd799439011`);
+      let response = await request(app).get(`/comment/507f1f77bcf86cd799439011`);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -505,7 +505,7 @@ describe('Comment Tests', () => {
 
     it('should handle Error instance in deleteComment', async () => {
       let createResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Test', postId: postId });
 
@@ -514,7 +514,7 @@ describe('Comment Tests', () => {
       Comment.findById = jest.fn().mockRejectedValueOnce(new Error('Delete error'));
 
       let response = await request(app)
-        .delete(`/comments/${createResponse.body._id}`)
+        .delete(`/comment/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(500);
@@ -525,7 +525,7 @@ describe('Comment Tests', () => {
 
     it('should handle non-Error in deleteComment', async () => {
       let createResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Test', postId: postId });
 
@@ -534,7 +534,7 @@ describe('Comment Tests', () => {
       Comment.findById = jest.fn().mockRejectedValueOnce('Non-Error');
 
       let response = await request(app)
-        .delete(`/comments/${createResponse.body._id}`)
+        .delete(`/comment/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`);
 
       expect(response.status).toBe(500);
@@ -543,12 +543,12 @@ describe('Comment Tests', () => {
       Comment.findById = originalFindById;
     });
 
-    it('should handle Error instance in deleteAllComments', async () => {
+    it('should handle Error instance in deleteAllcomment', async () => {
       let Comment = require('../models/commentModel').default;
       let originalDeleteMany = Comment.deleteMany;
       Comment.deleteMany = jest.fn().mockRejectedValueOnce(new Error('Delete all error'));
 
-      let response = await request(app).delete('/comments');
+      let response = await request(app).delete('/comment');
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Delete all error');
@@ -556,12 +556,12 @@ describe('Comment Tests', () => {
       Comment.deleteMany = originalDeleteMany;
     });
 
-    it('should handle non-Error in deleteAllComments', async () => {
+    it('should handle non-Error in deleteAllcomment', async () => {
       let Comment = require('../models/commentModel').default;
       let originalDeleteMany = Comment.deleteMany;
       Comment.deleteMany = jest.fn().mockRejectedValueOnce('Non-Error');
 
-      let response = await request(app).delete('/comments');
+      let response = await request(app).delete('/comment');
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('An error occurred');
@@ -575,7 +575,7 @@ describe('Comment Tests', () => {
       Post.findById = jest.fn().mockRejectedValueOnce(new Error('Post lookup failed'));
 
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Test',
@@ -594,7 +594,7 @@ describe('Comment Tests', () => {
       Post.findById = jest.fn().mockRejectedValueOnce('String error');
 
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Test',
@@ -609,7 +609,7 @@ describe('Comment Tests', () => {
 
     it('should handle Error instance in updateComment', async () => {
       let createResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Original', postId: postId });
 
@@ -622,7 +622,7 @@ describe('Comment Tests', () => {
       });
 
       let response = await request(app)
-        .put(`/comments/${createResponse.body._id}`)
+        .put(`/comment/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Updated' });
 
@@ -634,7 +634,7 @@ describe('Comment Tests', () => {
 
     it('should handle non-Error in updateComment', async () => {
       let createResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Original', postId: postId });
 
@@ -647,7 +647,7 @@ describe('Comment Tests', () => {
       });
 
       let response = await request(app)
-        .put(`/comments/${createResponse.body._id}`)
+        .put(`/comment/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Updated' });
 
@@ -667,7 +667,7 @@ describe('Comment Tests', () => {
       Comment.create = jest.fn().mockRejectedValueOnce(validationError);
 
       let response = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({
           content: 'Test',
@@ -682,7 +682,7 @@ describe('Comment Tests', () => {
 
     it('should handle ValidationError in updateComment', async () => {
       let createResponse = await request(app)
-        .post('/comments')
+        .post('/comment')
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Original', postId: postId });
 
@@ -700,7 +700,7 @@ describe('Comment Tests', () => {
       });
 
       let response = await request(app)
-        .put(`/comments/${createResponse.body._id}`)
+        .put(`/comment/${createResponse.body._id}`)
         .set('Authorization', `Bearer ${accessToken}`)
         .send({ content: 'Updated' });
 

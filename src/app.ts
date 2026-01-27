@@ -22,8 +22,8 @@ app.get('/', (req, res) => {
 // API Routes
 app.use('/auth', authRoutes);
 app.use('/users', userRoutes);
-app.use('/posts', postRoutes);
-app.use('/comments', commentRoutes);
+app.use('/post', postRoutes);
+app.use('/comment', commentRoutes);
 
 // Setup Swagger documentation
 setupSwagger(app);
